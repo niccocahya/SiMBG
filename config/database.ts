@@ -4,9 +4,11 @@ import { defineConfig } from '@adonisjs/lucid'
 
 const dbConfig = defineConfig({
   /**
-   * Default connection used for all queries.
+   * Koneksi yang dipakai:
+   *   sqlite → file lokal tmp/db.sqlite3 (development, Docker dengan volume)
+   *   libsql → basis data Turso di internet (hosting gratis tanpa disk permanen, misalnya Render)
    */
-  connection: 'sqlite',
+  connection: env.get('DB_CONNECTION', 'sqlite'),
 
   /**
    * Pretty-print SQL debug output in development logs.
@@ -98,23 +100,30 @@ const dbConfig = defineConfig({
     // },
 
     /**
-     * libSQL (Turso) connection.
-     * Install package to switch: npm install @libsql/client
+     * libSQL (Turso). Aktif jika DB_CONNECTION=libsql.
+     * LIBSQL_URL contoh: libsql://si-mbg-namakamu.turso.io
+     * Driver (@libsql/sqlite3) membaca token dari parameter ?authToken= di alamat.
      */
-    // libsql: {
-    //   client: 'libsql',
-    //   connection: {
-    //     url: env.get('LIBSQL_URL'),
-    //     authToken: env.get('LIBSQL_AUTH_TOKEN'),
-    //   },
-    //   useNullAsDefault: true,
-    //   migrations: {
-    //     naturalSort: true,
-    //     paths: ['database/migrations'],
-    //   },
-    //   debug: app.inDev,
-    // },
+    libsql: {
+      client: 'libsql',
+      connection: {
+        filename: libsqlUrl(env.get('LIBSQL_URL', ''), env.get('LIBSQL_AUTH_TOKEN')),
+      },
+      useNullAsDefault: true,
+      migrations: {
+        naturalSort: true,
+        paths: ['database/migrations'],
+      },
+      schemaGeneration: { enabled: false },
+      debug: app.inDev,
+    },
   },
 })
+
+/** Gabungkan alamat Turso dan token menjadi satu URL: libsql://...?authToken=... */
+function libsqlUrl(url: string, token?: string) {
+  if (!url || !token) return url
+  return `${url}${url.includes('?') ? '&' : '?'}authToken=${encodeURIComponent(token)}`
+}
 
 export default dbConfig

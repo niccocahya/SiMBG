@@ -1,0 +1,21 @@
+# Blueprint Render: Dashboard → New → Blueprint → pilih repo ini.
+# Server gratis (tidur setelah 15 menit sepi); data disimpan di Turso (gratis),
+# jadi tidak hilang walau server tidur atau di-deploy ulang.
+services:
+  - type: web
+    name: si-mbg
+    runtime: docker
+    plan: free
+    healthCheckPath: /tentang
+    autoDeploy: true
+    envVars:
+      - key: APP_KEY
+        generateValue: true # dibuat otomatis oleh Render
+      - key: DB_CONNECTION
+        value: libsql
+      - key: LIBSQL_URL
+        sync: false # diisi saat membuat Blueprint: alamat database Turso (libsql://...)
+      - key: LIBSQL_AUTH_TOKEN
+        sync: false # diisi saat membuat Blueprint: token database Turso
+      - key: PARAMETERS_READONLY
+        value: 'false'

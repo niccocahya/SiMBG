@@ -25,8 +25,11 @@ export default await Env.create(new URL('../', import.meta.url), {
   // Session
   SESSION_DRIVER: Env.schema.enum(['cookie', 'memory', 'database'] as const),
 
-  // Basis data (file SQLite di folder tmp/)
+  // Basis data: 'sqlite' (file di tmp/) atau 'libsql' (Turso)
+  DB_CONNECTION: Env.schema.enum.optional(['sqlite', 'libsql'] as const),
   DB_FILE: Env.schema.string.optional(),
+  LIBSQL_URL: Env.schema.string.optional(),
+  LIBSQL_AUTH_TOKEN: Env.schema.string.optional(),
 
   // Kunci halaman parameter (pengganti login saat demo publik)
   PARAMETERS_READONLY: Env.schema.boolean.optional(),
