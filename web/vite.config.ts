@@ -7,6 +7,10 @@ import react from '@vitejs/plugin-react'
 //   ../database/data   → data awal (TKPI, menu uji)
 export default defineConfig({
   plugins: [react()],
+  // Pakai tsconfig milik web/ untuk SEMUA file, termasuk ../app/fuzzy.
+  // Tanpa ini Vite membaca ../tsconfig.json (AdonisJS) yang butuh paket
+  // @adonisjs/tsconfig — paket itu tidak ter-install di Vercel.
+  tsconfig: './tsconfig.json',
   server: {
     fs: { allow: ['..'] },
   },
