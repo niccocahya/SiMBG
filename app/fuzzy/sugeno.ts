@@ -19,10 +19,12 @@ export class FuzzyCoverageError extends Error {
  */
 export function inferStage(stageName: string, inputs: VariableTrace[], rules: Rule[]): StageTrace {
   const traces = rules.map((rule) => {
+    // μ tiap premis; variabel yang tidak disebut aturan bernilai 1 (netral bagi min).
     const memberships = inputs.map((input) => {
       const setKey = rule.when[input.variable]
       return setKey === undefined ? 1 : muOf(input, setKey)
     })
+    // Operator AND = min → kekuatan aturan (α).
     const alpha = Math.min(...memberships)
     return {
       id: rule.id,
@@ -38,5 +40,6 @@ export function inferStage(stageName: string, inputs: VariableTrace[], rules: Ru
   const sumAlphaZ = traces.reduce((sum, r) => sum + r.alphaZ, 0)
   if (sumAlpha <= 0) throw new FuzzyCoverageError(stageName)
 
+  // Defuzzifikasi: rata-rata berbobot Σαz / Σα.
   return { inputs, rules: traces, sumAlpha, sumAlphaZ, output: sumAlphaZ / sumAlpha }
 }

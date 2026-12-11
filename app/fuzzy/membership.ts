@@ -15,16 +15,22 @@ export function trapezoidDetail(
   mu: number
   branch: MembershipBranch
 } {
+  // b ≤ x ≤ c → puncak datar, μ = 1
   if (x >= b && x <= c) return { mu: 1, branch: 'inti' }
+  // di luar kaki trapesium → μ = 0
   if (x <= a || x >= d) return { mu: 0, branch: 'nol' }
+  // a < x < b → sisi naik
   if (x < b) return { mu: (x - a) / (b - a), branch: 'naik' }
+  // c < x < d → sisi turun
   return { mu: (d - x) / (d - c), branch: 'turun' }
 }
 
+/** Sama seperti trapezoidDetail, tetapi hanya mengembalikan μ. */
 export function trapezoid(x: number, params: Trapezoid): number {
   return trapezoidDetail(x, params).mu
 }
 
+/** Memotong nilai ke dalam domain [min, max], misalnya 250% → 200%. */
 export function clamp(x: number, [min, max]: [number, number]): number {
   return Math.min(max, Math.max(min, x))
 }
@@ -47,6 +53,7 @@ export function fuzzify(variable: Variable, raw: number): VariableTrace {
   }
 }
 
+/** Derajat keanggotaan satu himpunan dari hasil fuzzify; 0 jika himpunan tidak ada. */
 export function muOf(trace: VariableTrace, setKey: string): number {
   return trace.memberships.find((m) => m.set === setKey)?.mu ?? 0
 }

@@ -15,17 +15,22 @@ import type { EvaluationResult, FuzzyConfig, NutritionValues } from './types.js'
 export function evaluate(percent: NutritionValues, config: FuzzyConfig): EvaluationResult {
   const v = config.variables
 
+  // Tahap 1: fuzzifikasi kalori & protein, lalu inferensi 9 aturan (R1–R9).
   const kalori = fuzzify(v.kalori, percent.kalori)
   const protein = fuzzify(v.protein, percent.protein)
   const stage1 = inferStage('tahap 1', [kalori, protein], config.stage1Rules)
 
+  // Tahap 2: skor tahap 1 difuzzifikasi lagi sebagai variabel "kecukupan"
+  // (sistem bertingkat: 9 + 27 aturan, bukan 3^4 = 81 aturan sekaligus).
   const kecukupan = fuzzify(v.kecukupan, stage1.output)
   const lemak = fuzzify(v.lemak, percent.lemak)
   const serat = fuzzify(v.serat, percent.serat)
   const stage2 = inferStage('tahap 2', [lemak, kecukupan, serat], config.stage2Rules)
 
+  // Skor akhir (0–100) → kategori kelayakan.
   const category = toCategory(stage2.output, config.categories)
 
+  // Alasan dibangun dari derajat keanggotaan (μ), bukan dari skor.
   return {
     percent: { ...percent },
     stage1,
